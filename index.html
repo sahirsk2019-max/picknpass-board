@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pick n Pass | Live Deals Exchange</title>
+  <meta name="description" content="Lock on WhatsApp. Pick & Pass on Your Way. Live neighborhood slab deals, dead-stock drops & local service passes." />
+  <meta property="og:title" content="Pick n Pass • Live Deals Exchange" />
+  <meta property="og:description" content="Silent neighborhood buying pool & dead-stock exchange. Tap to lock your slab price on WhatsApp—zero app download." />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.25); } }
+    .live-dot { animation: pulseDot 1.6s infinite; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- TOP STICKY HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center text-sm shrink-0 shadow-sm">
+          P&amp;P
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 truncate">Pick n Pass</h1>
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span> LIVE
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 truncate">Live Deals Exchange • Lock on WhatsApp</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <select id="pinFilter" onchange="renderDeals()" aria-label="Select Area"
+          class="text-xs font-semibold bg-slate-100 border border-slate-200 text-slate-800 rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-600">
+          <option value="ALL">📍 All PINs</option>
+          <option value="700039" selected>📍 700039 • Topsia–Tiljala</option>
+          <option value="700019">📍 700019 • Ballygunge</option>
+          <option value="700107">📍 700107 • Kasba–VIP</option>
+        </select>
+
+        <button onclick="shareBoard()"
+          class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm transition">
+          <span>Share</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- LIVE STATUS TICKER -->
+    <div class="bg-slate-900 text-slate-100 text-[11px] px-3.5 py-1.5">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
+        <span class="font-semibold text-emerald-400">● 24/7 EXCHANGE ACTIVE</span>
+        <span class="text-slate-400">|</span>
+        <span id="liveStatsText" class="tabular">12 Live Drops • 74 Neighbors Locked Today</span>
+        <span class="text-slate-400">|</span>
+        <span class="text-amber-300 font-medium">Next Evening Relay Cutoff: 7:30 PM</span>
+      </div>
+    </div>
+
+    <!-- SEARCH & QUICK FILTERS -->
+    <div class="max-w-6xl mx-auto px-3.5 pt-2.5 pb-1.5 flex flex-wrap items-center gap-2">
+      <input id="searchInput" type="text" oninput="renderDeals()" placeholder="Search biryani, kurta, oil, lab test, sofa..."
+        class="flex-1 min-w-[180px] text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:border-emerald-600" />
+      <button id="btnNearUnlock" onclick="toggleQuickFilter('NEAR')"
+        class="text-xs font-semibold px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-emerald-500 transition">
+        🔥 Near 16% Unlock
+      </button>
+      <button id="btnDeadStock" onclick="toggleQuickFilter('DEADSTOCK')"
+        class="text-xs font-semibold px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-amber-500 transition">
+        🏷️ Dead-Stock
+      </button>
+    </div>
+
+    <!-- 10 CATEGORY TABS -->
+    <div id="categoryTabs" class="max-w-6xl mx-auto px-3.5 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+  </header>
+
+  <!-- MAIN DEAL BOARD -->
+  <main class="max-w-6xl w-full mx-auto px-3.5 py-4 flex-1">
+    <div id="dealsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    <div id="emptyState" class="hidden text-center py-14 bg-white rounded-2xl border border-slate-200">
+      <p class="text-sm font-bold text-slate-800">No active deals match this filter right now.</p>
+      <p class="text-xs text-slate-500 mt-1">Switch to All PINs or reset your category filter.</p>
+      <button onclick="resetFilters()" class="mt-3 text-xs font-bold bg-emerald-600 text-white px-4 py-2 rounded-xl">Reset Filters</button>
+    </div>
+  </main>
+
+  <!-- STICKY BOTTOM ACTION BAR -->
+  <footer class="sticky bottom-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200">
+    <div class="max-w-6xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <button onclick="openHowModal()" class="text-xs font-semibold text-slate-700 hover:text-emerald-700 underline underline-offset-2">
+        How PNP Programs Work
+      </button>
+      <button onclick="listDealOnWhatsApp()"
+        class="bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+        + List Stock / Offer (Sellers)
+      </button>
+    </div>
+  </footer>
+
+  <!-- LOCK DEAL MODAL -->
+  <div id="lockModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 p-4 shadow-xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="modalProgramBadge" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
+          <h3 id="modalTitle" class="font-extrabold text-base text-slate-900 mt-1"></h3>
+          <p id="modalZone" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeLockModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] text-slate-500">Current Pool Price</p>
+          <p class="text-lg font-extrabold text-emerald-700 tabular"><span id="modalLivePrice"></span> <span id="modalMrp" class="text-xs font-normal text-slate-400 line-through"></span></p>
+        </div>
+        <div class="text-right">
+          <p class="text-[11px] text-slate-500">Next Tier (16% Off)</p>
+          <p id="modalTargetPrice" class="text-sm font-bold text-slate-800 tabular"></p>
+        </div>
+      </div>
+
+      <div class="mt-3 space-y-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Quantity / Slots</label>
+          <select id="modalQty" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-xl px-3 py-2.5">
+            <option value="1">1 Unit / Slot</option>
+            <option value="2">2 Units / Slots</option>
+            <option value="3">3 Units / Slots (Helps unlock next slab!)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Preferred Stand Booth / Zone Handoff</label>
+          <select id="modalBooth" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-xl px-3 py-2.5">
+            <option value="NW • Topsia Rd / Kohinoor Market Booth">NW • Topsia Rd / Kohinoor Market Booth</option>
+            <option value="NE • Gulam Jilani Khan Rd / 2nd Ln Booth">NE • Gulam Jilani Khan Rd / 2nd Ln Booth</option>
+            <option value="SW • Tiljala Bazar / Picnic Garden Booth">SW • Tiljala Bazar / Picnic Garden Booth</option>
+            <option value="SE • VIP Bazar / EM Bypass Connector Booth">SE • VIP Bazar / EM Bypass Connector Booth</option>
+            <option value="Direct / In-Store Visit as per Deal">Direct / In-Store Visit as per Deal</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-500 mt-3">
+        🔒 Seller never sees your number. You pay via UPI only after OTP / delivery confirmation.
+      </p>
+
+      <div class="mt-4 flex gap-2">
+        <button onclick="confirmWhatsAppLock()"
+          class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-3 rounded-xl shadow-sm transition">
+          Confirm &amp; Lock on WhatsApp →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS MODAL -->
+  <div id="howModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 p-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-slate-900">Pick n Pass Fulfillment Programs</h3>
+        <button onclick="closeHowModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+      <div class="mt-3 space-y-2 text-xs text-slate-700">
+        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+          <p class="font-extrabold text-emerald-800">1. PNP-Drop (₹0 Booth / Counter Pickup)</p>
+          <p class="mt-0.5">Collect on your evening commute using your 4-digit WhatsApp OTP.</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200">
+          <p class="font-extrabold text-sky-800">2. PNP-Relay (Paid Stand-to-Stand Delivery)</p>
+          <p class="mt-0.5">Delivered via local toto relay or partner rider for a flat fee.</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-200">
+          <p class="font-extrabold text-purple-800">3. PNP-Visit (In-Person Service Token)</p>
+          <p class="mt-0.5">Show your WhatsApp Pass at clinics, labs, salons, coaching, or auto shops.</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+          <p class="font-extrabold text-amber-800">4. PNP-Direct (Seller-Owned Delivery)</p>
+          <p class="mt-0.5">Bulky items (sofas, hardware, bulk trays) delivered by the seller; escrow unlocks on OTP.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WA_BOT_NUMBER = "918910978191";
+
+    const CATEGORIES = [
+      { id: "ALL", label: "All Deals" },
+      { id: "FOOD", label: "🍛 Food & Biryani" },
+      { id: "GROCERY", label: "🛒 Groceries" },
+      { id: "APPAREL", label: "👗 Ethnic & Apparel" },
+      { id: "FOOTWEAR", label: "👞 Footwear & Leather" },
+      { id: "HEALTH", label: "🩺 Health & Labs" },
+      { id: "HOME", label: "🛋️ Home & Sofa" },
+      { id: "BEAUTY", label: "💄 Beauty & Salon" },
+      { id: "AUTO", label: "🛺 Auto & Commute" },
+      { id: "EDUCATION", label: "🎓 Tuition & Coaching" },
+      { id: "SERVICES", label: "💼 Print & Services" }
+    ];
+
+    const DEALS = [
+      { id: "PNP-101", pin: "700039", zone: "NW • Topsia Rd", cat: "FOOD", program: "PNP-Drop", feeTag: "₹0 Pickup", title: "Special Chicken Biryani Family Combo (Serves 4)", mrp: 800, locked: 8, target: 10, deadstock: false, cutoff: "7:30 PM" },
+      { id: "PNP-102", pin: "700039", zone: "NE • G.J. Khan Rd", cat: "GROCERY", program: "PNP-Relay", feeTag: "₹20 Relay", title: "5L Kachi Ghani Mustard Oil + 5kg Miniket Rice Bundle", mrp: 1150, locked: 9, target: 10, deadstock: false, cutoff: "8:00 PM" },
+      { id: "PNP-103", pin: "700039", zone: "NW • Kohinoor Mkt", cat: "APPAREL", program: "PNP-Drop", feeTag: "₹0 Pickup", title: "Festive Embroidered Kurti & Dupatta Set (Clearance Lot)", mrp: 1400, locked: 6, target: 10, deadstock: true, cutoff: "9:00 PM" },
+      { id: "PNP-104", pin: "700039", zone: "NE • Topsia 2nd Ln", cat: "FOOTWEAR", program: "PNP-Drop", feeTag: "₹0 Pickup", title: "Export-Surplus Genuine Leather Men's Loafers", mrp: 1600, locked: 7, target: 10, deadstock: true, cutoff: "8:30 PM" },
+      { id: "PNP-105", pin: "700039", zone: "SW • Picnic Garden", cat: "HEALTH", program: "PNP-Visit", feeTag: "Instant Pass", title: "Full Body Preventive Blood Panel (62 Parameters + Home/Lab)", mrp: 1200, locked: 8, target: 10, deadstock: false, cutoff: "Tomorrow 11 AM" },
+      { id: "PNP-106", pin: "700039", zone: "NW • Topsia Rd", cat: "HOME", program: "PNP-Direct", feeTag: "Free Van Drop", title: "3-Seater Custom Teak & Velvet Sofa Re-Upholstery Package", mrp: 8500, locked: 4, target: 10, deadstock: false, cutoff: "Sunday 6 PM" },
+      { id: "PNP-107", pin: "700039", zone: "SW • Tiljala Bazar", cat: "BEAUTY", program: "PNP-Visit", feeTag: "Slot Token", title: "Herbal Facial + Hair Spa Weekday Commuter Pass", mrp: 900, locked: 6, target: 10, deadstock: false, cutoff: "7:00 PM" },
+      { id: "PNP-108", pin: "700039", zone: "SE • VIP Bazar", cat: "AUTO", program: "PNP-Visit", feeTag: "Counter Pass", title: "2-Wheeler Full Servicing + Engine Oil Change", mrp: 650, locked: 5, target: 10, deadstock: false, cutoff: "6:30 PM" },
+      { id: "PNP-109", pin: "700039", zone: "SW • Bediadanga", cat: "EDUCATION", program: "PNP-Visit", feeTag: "Seat Lock", title: "Spoken English & Computer Basics (1-Month Batch Pool)", mrp: 1000, locked: 9, target: 10, deadstock: false, cutoff: "Monday 5 PM" },
+      { id: "PNP-110", pin: "700039", zone: "NE • Topsia Rd", cat: "SERVICES", program: "PNP-Drop", feeTag: "₹0 Pickup", title: "500 Visiting Cards + Shop QR Standee Print Bundle", mrp: 500, locked: 7, target: 10, deadstock: false, cutoff: "7:30 PM" }
+    ];
+
+    let activeCat = "ALL";
+    let quickFilter = null;
+    let selectedDeal = null;
+
+    function getSlabInfo(locked, mrp) {
+      let pct = 0;
+      if (locked >= 10) pct = 16;
+      else if (locked >= 6) pct = 10;
+      else if (locked >= 3) pct = 5;
+      const livePrice = Math.round(mrp * (1 - pct / 100));
+      const maxPrice = Math.round(mrp * 0.84);
+      return { pct, livePrice, maxPrice };
+    }
+
+    function renderTabs() {
+      const container = document.getElementById("categoryTabs");
+      container.innerHTML = CATEGORIES.map(c => {
+        const active = activeCat === c.id;
+        return `<button onclick="setCat('${c.id}')"
+          class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+          ${c.label}
+        </button>`;
+      }).join("");
+    }
+
+    function setCat(catId) {
+      activeCat = catId;
+      renderTabs();
+      renderDeals();
+    }
+
+    function toggleQuickFilter(type) {
+      quickFilter = quickFilter === type ? null : type;
+      document.getElementById("btnNearUnlock").className = quickFilter === "NEAR"
+        ? "text-xs font-bold px-2.5 py-2 rounded-xl border border-emerald-600 bg-emerald-50 text-emerald-800 transition"
+        : "text-xs font-semibold px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-emerald-500 transition";
+      document.getElementById("btnDeadStock").className = quickFilter === "DEADSTOCK"
+        ? "text-xs font-bold px-2.5 py-2 rounded-xl border border-amber-600 bg-amber-50 text-amber-800 transition"
+        : "text-xs font-semibold px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-amber-500 transition";
+      renderDeals();
+    }
+
+    function resetFilters() {
+      activeCat = "ALL";
+      quickFilter = null;
+      document.getElementById("pinFilter").value = "ALL";
+      document.getElementById("searchInput").value = "";
+      renderTabs();
+      renderDeals();
+    }
+
+    function programBadgeStyle(prog) {
+      if (prog === "PNP-Drop") return "bg-emerald-50 text-emerald-700 border-emerald-200";
+      if (prog === "PNP-Relay") return "bg-sky-50 text-sky-700 border-sky-200";
+      if (prog === "PNP-Visit") return "bg-purple-50 text-purple-700 border-purple-200";
+      return "bg-amber-50 text-amber-800 border-amber-200";
+    }
+
+    function renderDeals() {
+      const pinVal = document.getElementById("pinFilter").value;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filtered = DEALS.filter(d => {
+        if (pinVal !== "ALL" && d.pin !== pinVal) return false;
+        if (activeCat !== "ALL" && d.cat !== activeCat) return false;
+        if (quickFilter === "NEAR" && (d.target - d.locked) > 3) return false;
+        if (quickFilter === "DEADSTOCK" && !d.deadstock) return false;
+        if (q && !d.title.toLowerCase().includes(q) && !d.zone.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById("dealsGrid");
+      const empty = document.getElementById("emptyState");
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered.map(d => {
+        const { pct, livePrice, maxPrice } = getSlabInfo(d.locked, d.mrp);
+        const progressPct = Math.min(100, Math.round((d.locked / d.target) * 100));
+        const leftForMax = Math.max(0, d.target - d.locked);
+
+        return `
+        <article class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs flex flex-col justify-between hover:border-emerald-400 transition">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-500">${d.pin} • ${d.zone}</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${programBadgeStyle(d.program)}">
+                ${d.program} • ${d.feeTag}
+              </span>
+            </div>
+
+            <div class="mt-2 flex items-start justify-between gap-2">
+              <h2 class="font-extrabold text-sm text-slate-900 leading-snug">${d.title}</h2>
+              ${d.deadstock ? '<span class="shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">DEAD-STOCK</span>' : ''}
+            </div>
+
+            <!-- 3-TIER SLAB BAR -->
+            <div class="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="flex items-center justify-between text-[11px] font-bold tabular">
+                <span class="text-slate-700">${d.locked}/${d.target} Locked (${pct}% Off Active)</span>
+                <span class="text-emerald-700">${leftForMax > 0 ? leftForMax + ' left for 16%' : '16% MAX UNLOCKED!'}</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-1.5">
+                <div class=
