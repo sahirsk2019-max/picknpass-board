@@ -196,8 +196,8 @@
 
   <script>
     const WA_BOT_NUMBER = "918910978191";
-NEXT_PUBLIC_SUPABASE_URL=https://lvdhdwylmygbbprkgypr.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_Z3brMe6kSb6AyL55Y4tn_Q_GwnqlIx2
+NEXT_PUBLIC_SUPABASE_URL="https://lvdhdwylmygbbprkgypr.supabase.com"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="sb_publishable_Z3brMe6kSb6AyL55Y4tn_Q_GwnqlIx2"
     async function loadLiveProducts() {
   try {
     const res = await fetch(
@@ -232,7 +232,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_Z3brMe6kSb6AyL55Y4tn_Q_Gwnql
     console.warn("Using fallback board deals:", e);
   }
 }
-loadLiveProducts();
+
 
     const CATEGORIES = [
       { id: "ALL", label: "All Deals" },
@@ -319,54 +319,140 @@ loadLiveProducts();
       return "bg-amber-50 text-amber-800 border-amber-200";
     }
 
-    function renderDeals() {
-      const pinVal = document.getElementById("pinFilter").value;
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+function renderDeals() {
+  const pinVal = document.getElementById("pinFilter").value;
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
 
-      const filtered = DEALS.filter(d => {
-        if (pinVal !== "ALL" && d.pin !== pinVal) return false;
-        if (activeCat !== "ALL" && d.cat !== activeCat) return false;
-        if (quickFilter === "NEAR" && (d.target - d.locked) > 3) return false;
-        if (quickFilter === "DEADSTOCK" && !d.deadstock) return false;
-        if (q && !d.title.toLowerCase().includes(q) && !d.zone.toLowerCase().includes(q)) return false;
-        return true;
-      });
+  const filtered = DEALS.filter(d => {
+    if (pinVal !== "ALL" && d.pin !== pinVal) return false;
+    if (activeCat !== "ALL" && d.cat !== activeCat) return false;
+    if (quickFilter === "NEAR" && (d.target - d.locked) > 3) return false;
+    if (quickFilter === "DEADSTOCK" && !d.deadstock) return false;
+    if (q && !d.title.toLowerCase().includes(q) && !d.zone.toLowerCase().includes(q)) return false;
+    return true;
+  });
 
-      const grid = document.getElementById("dealsGrid");
-      const empty = document.getElementById("emptyState");
+  const grid = document.getElementById("dealsGrid");
+  const empty = document.getElementById("emptyState");
 
-      if (!filtered.length) {
-        grid.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
-      empty.classList.add("hidden");
+  if (!filtered.length) {
+    grid.innerHTML = "";
+    empty.classList.remove("hidden");
+    return;
+  }
 
-      grid.innerHTML = filtered.map(d => {
-        const { pct, livePrice, maxPrice } = getSlabInfo(d.locked, d.mrp);
-        const progressPct = Math.min(100, Math.round((d.locked / d.target) * 100));
-        const leftForMax = Math.max(0, d.target - d.locked);
+  empty.classList.add("hidden");
 
-        return `
-        <article class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs flex flex-col justify-between hover:border-emerald-400 transition">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-slate-500">${d.pin} • ${d.zone}</span>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${programBadgeStyle(d.program)}">
-                ${d.program} • ${d.feeTag}
-              </span>
+  grid.innerHTML = filtered.map(d => {
+    const { pct, livePrice, maxPrice } = getSlabInfo(d.locked, d.mrp);
+    const progressPct = Math.min(100, Math.round((d.locked / d.target) * 100));
+    const leftForMax = Math.max(0, d.target - d.locked);
+
+    return `
+      <article class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs flex flex-col justify-between hover:border-emerald-300 transition">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-500">${d.pin} • ${d.zone}</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${programBadgeStyle(d.program)}">
+              ${d.program} • ${d.feeTag}
+            </span>
+          </div>
+
+          <div class="mt-2 flex items-start justify-between gap-2">
+            <h2 class="font-extrabold text-sm text-slate-900 leading-snug">${d.title}</h2>
+            ${d.deadstock ? `<span class="shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">DEADSTOCK</span>` : ""}
+          </div>
+
+          <div class="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex items-center justify-between text-[11px] font-bold tabular">
+              <span class="text-slate-700">${d.locked}/${d.target} Locked (${pct}% Off Active)</span>
+              <span class="text-emerald-700">${leftForMax > 0 ? `${leftForMax} left for 16%` : "16% MAX UNLOCKED!"}</span>
             </div>
-
-            <div class="mt-2 flex items-start justify-between gap-2">
-              <h2 class="font-extrabold text-sm text-slate-900 leading-snug">${d.title}</h2>
-              ${d.deadstock ? '<span class="shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">DEAD-STOCK</span>' : ''}
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-1.5">
+              <div class="h-full bg-emerald-500 rounded-full transition-all" style="width:${progressPct}%"></div>
             </div>
+          </div>
 
-            <!-- 3-TIER SLAB BAR -->
-            <div class="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-              <div class="flex items-center justify-between text-[11px] font-bold tabular">
-                <span class="text-slate-700">${d.locked}/${d.target} Locked (${pct}% Off Active)</span>
-                <span class="text-emerald-700">${leftForMax > 0 ? leftForMax + ' left for 16%' : '16% MAX UNLOCKED!'}</span>
-              </div>
-              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-1.5">
-                <div class=
+          <div class="mt-3 flex items-end justify-between tabular">
+            <div>
+              <p class="text-[10px] text-slate-400 line-through">MRP ₹${d.mrp}</p>
+              <p class="text-lg font-extrabold text-slate-900">₹${livePrice}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] text-slate-500">16% Slab Target</p>
+              <p class="text-xs font-bold text-emerald-700">₹${maxPrice}</p>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="openLockModal('${d.id}')"
+          class="mt-3.5 w-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-xs transition">
+          Lock Deal on WhatsApp
+        </button>
+      </article>
+    `;
+  }).join("");
+}
+
+function openLockModal(dealId) {
+  const deal = DEALS.find(x => x.id === dealId);
+  if (!deal) return;
+  selectedDeal = deal;
+  const { pct, livePrice, maxPrice } = getSlabInfo(deal.locked, deal.mrp);
+  document.getElementById("modalProgramBadge").textContent = `${deal.program} • ${deal.feeTag}`;
+  document.getElementById("modalTitle").textContent = deal.title;
+  document.getElementById("modalZone").textContent = `${deal.pin} • ${deal.zone}`;
+  document.getElementById("modalLivePrice").textContent = `₹${livePrice}`;
+  document.getElementById("modalSlabPct").textContent = ` (${pct}% Off)`;
+  document.getElementById("modalTargetPrice").textContent = `₹${maxPrice}`;
+  document.getElementById("lockModal").classList.remove("hidden");
+}
+
+function closeLockModal() {
+  document.getElementById("lockModal").classList.add("hidden");
+  selectedDeal = null;
+}
+
+function confirmWhatsAppLock() {
+  if (!selectedDeal) return;
+  const qty = document.getElementById("modalQty").value;
+  const booth = document.getElementById("modalBooth").value;
+  const { livePrice, pct } = getSlabInfo(selectedDeal.locked, selectedDeal.mrp);
+  const text = encodeURIComponent(
+    `Hi Pick n Pass, I want to LOCK deal ${selectedDeal.id}: "${selectedDeal.title}" | Qty: ${qty} | Est. ₹${livePrice} (${pct}% off) | Booth/Zone: ${booth}`
+  );
+  window.open(`https://wa.me/${WA_BOT_NUMBER}?text=${text}`, "_blank");
+  closeLockModal();
+}
+
+function openHowModal() {
+  document.getElementById("howModal").classList.remove("hidden");
+}
+
+function closeHowModal() {
+  document.getElementById("howModal").classList.add("hidden");
+}
+
+function listDealOnWhatsApp() {
+  const text = encodeURIComponent("Hi Pick n Pass, I am a seller and want to list stock / dead-stock on the board.");
+  window.open(`https://wa.me/${WA_BOT_NUMBER}?text=${text}`, "_blank");
+}
+
+function shareBoard() {
+  const url = window.location.href;
+  const msg = encodeURIComponent(`Check live neighborhood slab deals & dead-stock exchange on Pick n Pass: ${url}`);
+  if (navigator.share) {
+    navigator.share({ title: "Pick n Pass", url }).catch(() => {
+      window.open(`https://wa.me/?text=${msg}`, "_blank");
+    });
+  } else {
+    window.open(`https://wa.me/?text=${msg}`, "_blank");
+  }
+}
+
+renderTabs();
+renderDeals();
+loadLiveProducts();
+</script>
+</body>
+</html>
