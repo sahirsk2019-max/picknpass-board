@@ -840,6 +840,24 @@
     renderTabs();
     renderDeals();
     loadLiveProducts();
+        async function askAI() {
+      const prompt = document.getElementById("aiPrompt").value.trim();
+      const replyBox = document.getElementById("aiReply");
+      if (!prompt) return;
+
+      replyBox.style.display = "block";
+      replyBox.textContent = "Searching live deals with OpenRouter AI...";
+
+      const res = await fetch("https://lvdhdwyimyghbprkgypr.supabase.co/functions/v1/clever-function", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      });
+
+      const data = await res.json();
+      replyBox.textContent = data.reply || data.error || "No response received.";
+    }
+
   </script>
 </body>
 </html>
