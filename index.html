@@ -866,37 +866,7 @@
         replyBox.textContent = data.reply || data.error || ("Status " + res.status + ": " + text);
       } catch (err) {
         replyBox.textContent = "Network error: " + err.message;
-      }
-    }
-        async function askAI() {
-      const prompt = document.getElementById("aiPrompt").value.trim();
-      const replyBox = document.getElementById("aiReply");
-      if (!prompt) return;
-
-      replyBox.style.display = "block";
-      replyBox.textContent = "Searching live deals with OpenRouter AI...";
-
-      try {
-        const res = await fetch("https://lvdhdwyimyghbprkgypr.supabase.co/functions/v1/clever-function", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt })
-        });
-
-        const text = await res.text();
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch {
-          replyBox.textContent = "Server error (" + res.status + "): " + text;
-          return;
-        }
-        replyBox.textContent = data.reply || data.error || ("Status " + res.status + ": " + text);
-      } catch (err) {
-        replyBox.textContent = "Network error: " + err.message;
-      }
-    }
-
+    
   </script>
 </body>
 </html>
