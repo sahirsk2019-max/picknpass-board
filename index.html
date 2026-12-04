@@ -198,6 +198,42 @@
     const WA_BOT_NUMBER = "918910978191";
 NEXT_PUBLIC_SUPABASE_URL=https://lvdhdwylmygbbprkgypr.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_Z3brMe6kSb6AyL55Y4tn_Q_GwnqlIx2
+    async function loadLiveProducts() {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/products?is_available=eq.true&select=*`,
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length > 0) {
+      const liveDeals = rows.map((r, idx) => ({
+        id: `LIVE-${idx + 1}`,
+        pin: "700039",
+        zone: "Topsia • Live Seller",
+        cat: "GROCERY",
+        program: "PNP-Drop",
+        feeTag: "₹0 Pickup",
+        title: r.name,
+        mrp: Number(r.price) || 100,
+        locked: 3,
+        target: 10,
+        deadstock: false
+      }));
+      DEALS.unshift(...liveDeals);
+      renderDeals();
+    }
+  } catch (e) {
+    console.warn("Using fallback board deals:", e);
+  }
+}
+loadLiveProducts();
+
     const CATEGORIES = [
       { id: "ALL", label: "All Deals" },
       { id: "FOOD", label: "🍛 Food & Biryani" },
