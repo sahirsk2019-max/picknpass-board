@@ -3,83 +3,589 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pick n Pass — Live B2B Surplus & Deal Board</title>
+  <title>Pick n Pass — Live B2B Surplus & Inventory Exchange</title>
   <style>
     :root {
-      --bg: #0b0f19;
-      --card: #131a2a;
-      --border: #232d45;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-hover: #172033;
+      --border: #1f2937;
+      --border-light: #374151;
+      --text: #f9fafb;
+      --muted: #9ca3af;
       --accent: #22c55e;
-      --accent-dark: #16a34a;
-      --badge: #1e293b;
+      --accent-hover: #16a34a;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --danger: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
-    .brand h1 { font-size: 1.4rem; letter-spacing: -0.02em; }
-    .brand span { color: var(--accent); }
-    .brand p { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
-    .status-pill { font-size: 0.78rem; padding: 5px 10px; border-radius: 999px; background: var(--badge); border: 1px solid var(--border); color: var(--muted); }
-    .status-pill.live { color: #86efac; border-color: #166534; background: #052e16; }
-    .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
-    .search-box { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.95rem; outline: none; }
-    .search-box:focus { border-color: var(--accent); }
-    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-    .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
-    .tab-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent); font-weight: 700; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .cat-tag { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--badge); color: var(--muted); padding: 3px 8px; border-radius: 6px; }
-    .live-tag { font-size: 0.7rem; font-weight: 700; background: #052e16; color: #4ade80; border: 1px solid #166534; padding: 2px 7px; border-radius: 6px; }
-    .card h3 { font-size: 1.05rem; margin-top: 8px; line-height: 1.35; }
-    .desc { font-size: 0.85rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
-    .meta { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--border); padding-top: 10px; }
-    .price { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
-    .qty { font-size: 0.82rem; color: var(--muted); }
-    .claim-btn { width: 100%; padding: 10px; border: none; border-radius: 8px; background: var(--accent); color: #052e16; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
-    .claim-btn:hover { background: var(--accent-dark); color: #fff; }
-    .empty { text-align: center; padding: 40px 16px; color: var(--muted); border: 1px dashed var(--border); border-radius: 12px; }
 
-    /* Modal */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; width: 100%; max-width: 420px; }
-    .modal h2 { font-size: 1.15rem; margin-bottom: 6px; }
-    .modal p { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; line-height: 1.45; }
-    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
-    .btn-secondary { background: var(--badge); color: var(--text); border: 1px solid var(--border); padding: 9px 14px; border-radius: 8px; cursor: pointer; }
-    .btn-primary { background: var(--accent); color: #052e16; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header & Live Status */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 0 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand-group h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-group h1 span {
+      color: var(--accent);
+    }
+
+    .brand-group p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      color: var(--muted);
+    }
+
+    .sync-pill.live {
+      color: #86efac;
+      border-color: #166534;
+      background: #052e16;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .sync-pill.live .sync-dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .demand-trigger-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-light);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .demand-trigger-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Metrics Strip */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .stat-val.green {
+      color: var(--accent);
+    }
+
+    /* Search, Sort & Filter Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1 1 240px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .sort-select {
+      flex: 0 0 auto;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-light);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Deal Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-light);
+      transform: translateY(-2px);
+    }
+
+    .card-badges {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--blue-soft);
+      color: #93c5fd;
+    }
+
+    .live-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .featured-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--amber-soft);
+      color: #fcd34d;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-top: 10px;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .card-loc {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-top: 8px;
+    }
+
+    .card-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .price {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .qty {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .claim-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .claim-btn:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 44px 20px;
+      border: 1px dashed var(--border-light);
+      border-radius: 14px;
+      color: var(--muted);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .close-x {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .modal-summary {
+      font-size: 0.86rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field-group input,
+    .field-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field-group input:focus,
+    .field-group textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .btn-cancel {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-light);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-submit:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>Pick <span>n</span> Pass</h1>
-      <p>Live B2B Surplus, Studio & Local Inventory Board</p>
-    </div>
-    <div id="syncStatus" class="status-pill">Connecting to live inventory...</div>
-  </header>
+  <div class="container">
+    <header>
+      <div class="brand-group">
+        <h1>Pick <span>n</span> Pass</h1>
+        <p>Live B2B Surplus, Studio & Local Deal Board</p>
+      </div>
+      <div class="header-actions">
+        <button class="demand-trigger-btn" onclick="openDemandModal()">+ Post Sourcing Need</button>
+        <div id="syncStatus" class="sync-pill">
+          <span class="sync-dot"></span>
+          <span id="syncText">Connecting...</span>
+        </div>
+      </div>
+    </header>
 
-  <section class="controls">
-    <input type="text" id="searchInput" class="search-box" placeholder="Search products, categories, or deals..." />
-    <div id="tabsContainer" class="tabs"></div>
-  </section>
+    <section class="stats-bar">
+      <div class="stat-box">
+        <div class="stat-label">Active Deals</div>
+        <div id="statTotal" class="stat-val">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Live DB Items</div>
+        <div id="statLive" class="stat-val green">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total Units</div>
+        <div id="statUnits" class="stat-val">0</div>
+      </div>
+    </section>
 
-  <main id="dealsGrid" class="grid"></main>
+    <section class="controls">
+      <div class="filter-row">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search product name, category, location..."
+        />
+        <select id="sortSelect" class="sort-select" onchange="renderDeals()">
+          <option value="live_first">Sort: Live First</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="qty_desc">Quantity: Highest</option>
+        </select>
+      </div>
+      <div id="tabsContainer" class="tabs"></div>
+    </section>
 
-  <!-- Claim / Inquiry Modal -->
-  <div id="claimModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <main id="dealsGrid" class="grid"></main>
+  </div>
+
+  <!-- Claim Item Modal -->
+  <div id="claimModal" class="modal-backdrop" onclick="if(event.target===this) closeClaimModal()">
     <div class="modal">
-      <h2 id="modalTitle">Claim Deal</h2>
-      <p id="modalBody"></p>
+      <div class="modal-header">
+        <h2 id="claimTitle">Claim Inventory Lot</h2>
+        <button class="close-x" onclick="closeClaimModal()">&times;</button>
+      </div>
+      <div id="claimSummary" class="modal-summary"></div>
+      <div class="field-group">
+        <label for="buyerName">Your Name / Business</label>
+        <input type="text" id="buyerName" placeholder="e.g. Rahul Interiors, Kolkata" />
+      </div>
+      <div class="field-group">
+        <label for="buyerQty">Required Quantity</label>
+        <input type="number" id="buyerQty" min="1" value="1" />
+      </div>
       <div class="modal-actions">
-        <button class="btn-secondary" onclick="closeModal()">Close</button>
-        <a id="whatsappLink" href="#" target="_blank" rel="noopener">
-          <button class="btn-primary" type="button">Confirm via WhatsApp</button>
-        </a>
+        <button class="btn-cancel" onclick="closeClaimModal()">Cancel</button>
+        <button class="btn-submit" onclick="confirmWhatsAppClaim()">Lock via WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post Sourcing Demand Modal -->
+  <div id="demandModal" class="modal-backdrop" onclick="if(event.target===this) closeDemandModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Post a B2B Sourcing Request</h2>
+        <button class="close-x" onclick="closeDemandModal()">&times;</button>
+      </div>
+      <div class="modal-summary">
+        Can't find the exact stock? Tell us what material, studio service, or lot you need and our desk will match a supplier.
+      </div>
+      <div class="field-group">
+        <label for="reqItem">Item / Service Needed</label>
+        <input type="text" id="reqItem" placeholder="e.g. 20 Banquet Chairs or Packaging Boxes" />
+      </div>
+      <div class="field-group">
+        <label for="reqBudget">Target Qty & Budget (₹)</label>
+        <input type="text" id="reqBudget" placeholder="e.g. 20 pcs around ₹1,200 each" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeDemandModal()">Cancel</button>
+        <button class="btn-submit" onclick="sendDemandWhatsApp()">Send to Desk</button>
       </div>
     </div>
   </div>
@@ -91,42 +597,74 @@
 
     let DEALS = [
       {
-        id: "DEF-1",
-        title: "Modular 3-Seater Sofa Frame Lot",
+        id: "DEF-101",
+        title: "Modular 3-Seater Sofa Frame Batch",
         category: "Furniture",
         price: 14500,
         quantity: 4,
-        description: "Seasoned hardwood frame batch ready for custom upholstery.",
+        location: "Kolkata / Howrah",
+        description: "Seasoned hardwood frame batch ready for custom commercial or residential upholstery.",
         isLive: false
       },
       {
-        id: "DEF-2",
-        title: "Commercial LED Track Light Pack (10 Units)",
+        id: "DEF-102",
+        title: "Commercial 30W LED Track Light Pack (10 Units)",
         category: "Fixtures",
         price: 3200,
         quantity: 12,
-        description: "Warm white 30W showroom spotlights, unused box pack.",
+        location: "Kolkata",
+        description: "Warm white showroom spotlights, unused box-packed surplus stock.",
+        isLive: false
+      },
+      {
+        id: "DEF-103",
+        title: "Heavy-Duty Corrugated Shipping Cartons (Bundle of 50)",
+        category: "Packaging",
+        price: 1850,
+        quantity: 25,
+        location: "Asansol / Durgapur",
+        description: "5-ply kraft e-commerce dispatch cartons, moisture-resistant finish.",
+        isLive: false
+      },
+      {
+        id: "DEF-104",
+        title: "Cafe & Lounge Accent Armchair Pair",
+        category: "Furniture",
+        price: 6800,
+        quantity: 6,
+        location: "Kolkata",
+        description: "Matte black powder-coated metal frame with high-density foam cushioning.",
         isLive: false
       }
     ];
 
     let activeCategory = "All";
     let searchQuery = "";
+    let selectedDeal = null;
+
+    function updateStats() {
+      const totalDeals = DEALS.length;
+      const liveDealsCount = DEALS.filter(d => d.isLive).length;
+      const totalUnits = DEALS.reduce((sum, d) => sum + (Number(d.quantity) || 0), 0);
+
+      document.getElementById("statTotal").textContent = totalDeals;
+      document.getElementById("statLive").textContent = liveDealsCount;
+      document.getElementById("statUnits").textContent = totalUnits;
+    }
 
     function getCategories() {
-      const cats = new Set(DEALS.map(d => d.category || "General"));
-      return ["All", ...Array.from(cats)];
+      const set = new Set(DEALS.map(d => d.category || "General"));
+      return ["All", ...Array.from(set)];
     }
 
     function renderTabs() {
       const container = document.getElementById("tabsContainer");
       const categories = getCategories();
-      container.innerHTML = categories.map(cat => `
-        <button
-          class="tab-btn ${cat === activeCategory ? "active" : ""}"
-          onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
-        >${cat}</button>
-      `).join("");
+      container.innerHTML = categories.map(cat => {
+        const safeCat = cat.replace(/'/g, "\\'");
+        const activeClass = cat === activeCategory ? "active" : "";
+        return `<button class="tab-btn ${activeClass}" onclick="selectCategory('${safeCat}')">${cat}</button>`;
+      }).join("");
     }
 
     function selectCategory(cat) {
@@ -137,39 +675,50 @@
 
     function renderDeals() {
       const grid = document.getElementById("dealsGrid");
-      const filtered = DEALS.filter(item => {
+      const sortMode = document.getElementById("sortSelect").value;
+      const q = searchQuery.trim().toLowerCase();
+
+      let filtered = DEALS.filter(item => {
         const matchesCat = activeCategory === "All" || (item.category || "General") === activeCategory;
-        const q = searchQuery.toLowerCase();
         const matchesSearch = !q ||
           (item.title && item.title.toLowerCase().includes(q)) ||
           (item.description && item.description.toLowerCase().includes(q)) ||
-          (item.category && item.category.toLowerCase().includes(q));
+          (item.category && item.category.toLowerCase().includes(q)) ||
+          (item.location && item.location.toLowerCase().includes(q));
         return matchesCat && matchesSearch;
       });
 
+      filtered.sort((a, b) => {
+        if (sortMode === "price_asc") return (Number(a.price) || 0) - (Number(b.price) || 0);
+        if (sortMode === "price_desc") return (Number(b.price) || 0) - (Number(a.price) || 0);
+        if (sortMode === "qty_desc") return (Number(b.quantity) || 0) - (Number(a.quantity) || 0);
+        return (b.isLive ? 1 : 0) - (a.isLive ? 1 : 0);
+      });
+
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">No matching deals found.</div>`;
+        grid.innerHTML = `<div class="empty-state">No deals match your current filter. Try resetting the search or category tab.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(item => `
         <article class="card">
           <div>
-            <div class="card-top">
-              <span class="cat-tag">${item.category || "General"}</span>
-              ${item.isLive ? `<span class="live-tag">LIVE</span>` : ""}
+            <div class="card-badges">
+              <span class="cat-badge">${item.category || "General"}</span>
+              ${item.isLive
+                ? `<span class="live-badge">● LIVE STOCK</span>`
+                : `<span class="featured-badge">VERIFIED LOT</span>`}
             </div>
-            <h3>${item.title}</h3>
-            <p class="desc">${item.description || "Available for immediate pick-up or dispatch."}</p>
+            <h3 class="card-title">${item.title}</h3>
+            <p class="card-desc">${item.description || "Ready for immediate pickup or B2B dispatch."}</p>
+            <div class="card-loc">📍 ${item.location || "Kolkata Hub"}</div>
           </div>
-          <div>
-            <div class="meta">
+          <div class="card-footer">
+            <div class="price-row">
               <span class="price">₹${Number(item.price || 0).toLocaleString("en-IN")}</span>
-              <span class="qty">Qty: ${item.quantity ?? 1}</span>
+              <span class="qty">Available: ${item.quantity ?? 1}</span>
             </div>
-            <button class="claim-btn" style="margin-top: 10px;" onclick="openClaimModal('${item.id}')">
-              Pick &amp; Claim
-            </button>
+            <button class="claim-btn" onclick="openClaimModal('${item.id}')">Pick &amp; Claim</button>
           </div>
         </article>
       `).join("");
@@ -178,16 +727,52 @@
     function openClaimModal(id) {
       const item = DEALS.find(d => String(d.id) === String(id));
       if (!item) return;
-      document.getElementById("modalTitle").textContent = item.title;
-      document.getElementById("modalBody").textContent =
-        `Price: ₹${Number(item.price || 0).toLocaleString("en-IN")} | Available Qty: ${item.quantity ?? 1}. Click below to lock this item on WhatsApp.`;
-      const msg = encodeURIComponent(`Hi, I want to claim "${item.title}" (₹${item.price}) from Pick n Pass.`);
-      document.getElementById("whatsappLink").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+      selectedDeal = item;
+      document.getElementById("claimTitle").textContent = item.title;
+      document.getElementById("claimSummary").textContent =
+        `Unit Price: ₹${Number(item.price || 0).toLocaleString("en-IN")} | Max Available: ${item.quantity ?? 1} | Location: ${item.location || "Kolkata Hub"}`;
+      const qtyInput = document.getElementById("buyerQty");
+      qtyInput.value = 1;
+      qtyInput.max = item.quantity || 999;
       document.getElementById("claimModal").classList.add("open");
     }
 
-    function closeModal() {
+    function closeClaimModal() {
       document.getElementById("claimModal").classList.remove("open");
+      selectedDeal = null;
+    }
+
+    function confirmWhatsAppClaim() {
+      if (!selectedDeal) return;
+      const buyer = document.getElementById("buyerName").value.trim() || "Buyer";
+      const qty = document.getElementById("buyerQty").value || 1;
+      const text = encodeURIComponent(
+        `Hi Pick n Pass, I am ${buyer}. I want to claim "${selectedDeal.title}" (₹${selectedDeal.price}) — Qty: ${qty}.`
+      );
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank", "noopener");
+      closeClaimModal();
+    }
+
+    function openDemandModal() {
+      document.getElementById("demandModal").classList.add("open");
+    }
+
+    function closeDemandModal() {
+      document.getElementById("demandModal").classList.remove("open");
+    }
+
+    function sendDemandWhatsApp() {
+      const item = document.getElementById("reqItem").value.trim();
+      const budget = document.getElementById("reqBudget").value.trim();
+      if (!item) {
+        alert("Please enter the item or service you are looking for.");
+        return;
+      }
+      const text = encodeURIComponent(
+        `Hi Pick n Pass Sourcing Desk, I need: ${item}. Target Qty/Budget: ${budget || "Flexible"}.`
+      );
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank", "noopener");
+      closeDemandModal();
     }
 
     document.getElementById("searchInput").addEventListener("input", (e) => {
@@ -196,11 +781,8 @@
     });
 
     async function loadLiveProducts() {
-      const statusEl = document.getElementById("syncStatus");
-      if (!SUPABASE_KEY || SUPABASE_KEY.includes("PASTE_YOUR")) {
-        statusEl.textContent = "Preview Mode (Add Supabase Key)";
-        return;
-      }
+      const pill = document.getElementById("syncStatus");
+      const textEl = document.getElementById("syncText");
 
       try {
         const res = await fetch(
@@ -214,7 +796,7 @@
         );
 
         if (!res.ok) {
-          statusEl.textContent = `Offline (${res.status})`;
+          textEl.textContent = `Offline (${res.status})`;
           return;
         }
 
@@ -223,12 +805,34 @@
           const liveDeals = rows.map((r, idx) => ({
             id: `LIVE-${r.id || idx + 1}`,
             title: r.name || r.title || "Untitled Product",
-            category: r.category || "Live Stock",
+            category: r.category || "Studio & Live",
             price: r.price ?? 0,
             quantity: r.quantity ?? 1,
-            description: r.description || "Verified live inventory item.",
+            location: r.location || "Kolkata",
+            description: r.description || "Verified live inventory synced from Pick n Pass database.",
             isLive: true
           }));
 
-          DEALS = [...liveDeals
-    
+          DEALS = [...liveDeals, ...DEALS];
+          updateStats();
+          renderTabs();
+          renderDeals();
+          pill.classList.add("live");
+          textEl.textContent = `Live • ${liveDeals.length} Synced`;
+        } else {
+          pill.classList.add("live");
+          textEl.textContent = "Live • 0 Active Rows";
+        }
+      } catch (err) {
+        console.error("Supabase sync error:", err);
+        textEl.textContent = "Cached Mode";
+      }
+    }
+
+    updateStats();
+    renderTabs();
+    renderDeals();
+    loadLiveProducts();
+  </script>
+</body>
+</html>
