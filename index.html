@@ -840,7 +840,7 @@
     renderTabs();
     renderDeals();
     loadLiveProducts();
-                async function askAI() {
+        async function askAI() {
       const prompt = document.getElementById("aiPrompt").value.trim();
       const replyBox = document.getElementById("aiReply");
       if (!prompt) return;
@@ -866,6 +866,9 @@
         replyBox.textContent = data.reply || data.error || ("Status " + res.status + ": " + text);
       } catch (err) {
         replyBox.textContent = "Network error: " + err.message;
+      }
+        }
+  
     
   </script>
 </body>
