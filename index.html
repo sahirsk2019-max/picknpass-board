@@ -538,7 +538,14 @@
       </div>
       <div id="tabsContainer" class="tabs"></div>
     </section>
-
+<div style="background:#111827;border:1px solid #374151;border-radius:12px;padding:12px;margin:12px 0;display:flex;flex-direction:column;gap:8px;">
+  <div style="display:flex;gap:8px;">
+    <input id="aiPrompt" type="text" placeholder="Ask AI: e.g., Show cheapest studio or furniture deals in Kolkata..." style="flex:1;padding:10px 12px;border-radius:8px;border:1px solid #374151;background:#090d16;color:#f9fafb;" />
+    <button onclick="askAI()" style="background:#22c55e;color:#052e16;font-weight:700;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;">Ask AI</button>
+  </div>
+  <div id="aiReply" style="font-size:0.85rem;color:#9ca3af;line-height:1.5;display:none;"></div>
+</div>
+    
     <main id="dealsGrid" class="grid"></main>
   </div>
 
