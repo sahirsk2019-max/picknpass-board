@@ -840,7 +840,7 @@
     renderTabs();
     renderDeals();
     loadLiveProducts();
-            async function askAI() {
+                async function askAI() {
       const prompt = document.getElementById("aiPrompt").value.trim();
       const replyBox = document.getElementById("aiReply");
       if (!prompt) return;
@@ -851,10 +851,7 @@
       try {
         const res = await fetch("https://lvdhdwyimyghbprkgypr.supabase.co/functions/v1/clever-function", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_ANON_KEY
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ prompt })
         });
 
@@ -871,7 +868,7 @@
         replyBox.textContent = "Network error: " + err.message;
       }
     }
-    async function askAI() {
+        async function askAI() {
       const prompt = document.getElementById("aiPrompt").value.trim();
       const replyBox = document.getElementById("aiReply");
       if (!prompt) return;
@@ -882,10 +879,7 @@
       try {
         const res = await fetch("https://lvdhdwyimyghbprkgypr.supabase.co/functions/v1/clever-function", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_ANON_KEY
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ prompt })
         });
 
