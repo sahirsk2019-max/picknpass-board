@@ -1,227 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pick n Pass — Live B2B Surplus & Deal Board</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #232d45;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-dark: #16a34a;
+      --badge: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .brand h1 { font-size: 1.4rem; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .brand p { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .status-pill { font-size: 0.78rem; padding: 5px 10px; border-radius: 999px; background: var(--badge); border: 1px solid var(--border); color: var(--muted); }
+    .status-pill.live { color: #86efac; border-color: #166534; background: #052e16; }
+    .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .search-box { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.95rem; outline: none; }
+    .search-box:focus { border-color: var(--accent); }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent); font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .cat-tag { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--badge); color: var(--muted); padding: 3px 8px; border-radius: 6px; }
+    .live-tag { font-size: 0.7rem; font-weight: 700; background: #052e16; color: #4ade80; border: 1px solid #166534; padding: 2px 7px; border-radius: 6px; }
+    .card h3 { font-size: 1.05rem; margin-top: 8px; line-height: 1.35; }
+    .desc { font-size: 0.85rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--border); padding-top: 10px; }
+    .price { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .qty { font-size: 0.82rem; color: var(--muted); }
+    .claim-btn { width: 100%; padding: 10px; border: none; border-radius: 8px; background: var(--accent); color: #052e16; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
+    .claim-btn:hover { background: var(--accent-dark); color: #fff; }
+    .empty { text-align: center; padding: 40px 16px; color: var(--muted); border: 1px dashed var(--border); border-radius: 12px; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; width: 100%; max-width: 420px; }
+    .modal h2 { font-size: 1.15rem; margin-bottom: 6px; }
+    .modal p { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; line-height: 1.45; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+    .btn-secondary { background: var(--badge); color: var(--text); border: 1px solid var(--border); padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #052e16; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Pick <span>n</span> Pass</h1>
+      <p>Live B2B Surplus, Studio & Local Inventory Board</p>
+    </div>
+    <div id="syncStatus" class="status-pill">Connecting to live inventory...</div>
+  </header>
+
+  <section class="controls">
+    <input type="text" id="searchInput" class="search-box" placeholder="Search products, categories, or deals..." />
+    <div id="tabsContainer" class="tabs"></div>
+  </section>
+
+  <main id="dealsGrid" class="grid"></main>
+
+  <!-- Claim / Inquiry Modal -->
+  <div id="claimModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h2 id="modalTitle">Claim Deal</h2>
+      <p id="modalBody"></p>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Close</button>
+        <a id="whatsappLink" href="#" target="_blank" rel="noopener">
+          <button class="btn-primary" type="button">Confirm via WhatsApp</button>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const WA_BOT_NUMBER = "918910978191";
     const SUPABASE_URL = "https://lvdhdwylmygbbprkgypr.supabase.co";
-    const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+    const SUPABASE_KEY = "sb_publishable_ZSDFWMe6KSb6RyL95Yt4th_Q_dWhq11xZ";
+    const WHATSAPP_NUMBER = "918910978191";
 
-    const CATEGORIES = [
-      { id: "ALL", label: "All Deals" },
-      { id: "FOOD", label: "🍛 Food & Biryani" },
-      { id: "GROCERY", label: "🛒 Groceries" },
-      { id: "APPAREL", label: "👗 Ethnic & Apparel" },
-      { id: "FOOTWEAR", label: "👞 Footwear & Leather" },
-      { id: "HEALTH", label: "🩺 Health & Labs" },
-      { id: "HOME", label: "🛋️ Home & Sofa" },
-      { id: "BEAUTY", label: "💄 Beauty & Salon" },
-      { id: "AUTO", label: "🛺 Auto & Commute" },
-      { id: "EDUCATION", label: "🎓 Tuition & Coaching" },
-      { id: "SERVICES", label: "💼 Print & Services" }
+    let DEALS = [
+      {
+        id: "DEF-1",
+        title: "Modular 3-Seater Sofa Frame Lot",
+        category: "Furniture",
+        price: 14500,
+        quantity: 4,
+        description: "Seasoned hardwood frame batch ready for custom upholstery.",
+        isLive: false
+      },
+      {
+        id: "DEF-2",
+        title: "Commercial LED Track Light Pack (10 Units)",
+        category: "Fixtures",
+        price: 3200,
+        quantity: 12,
+        description: "Warm white 30W showroom spotlights, unused box pack.",
+        isLive: false
+      }
     ];
 
-    const DEALS = [
-      { id: "PNP-101", pin: "700039", zone: "NW • Topsia Rd", cat: "FOOD", program: "PNP-Drop", feeTag: "₹0 Pickup", title: "Special Chicken Biryani Family Combo (Serves 4)", mrp: 800, locked: 8, target: 10, deadstock: false, cutoff: "7:30 PM" },
-      { id: "PNP-102", pin: "700039", zone: "NE • G.J. Khan Rd", cat: "GROCERY", program: "PNP-Relay", feeTag: "₹20 Relay", title: "5L Kachi Ghani Mustard Oil + 5kg Miniket Rice Bundle", mrp: 1150, locked: 9, target: 10, deadstock: false, cutoff: "8:00 PM" },
-      { id: "PNP-103", pin: "700039", zone: "NW • Kohinoor Mkt", cat: "APPAREL", program: "PNP-Drop", feeTag: "₹0 Pickup", title: "Festive Embroidered Kurti & Dupatta Set (Clearance Lot)", mrp: 1400, locked: 6, target: 10, deadstock: true, cutoff: "9:00 PM" },
-      { id: "PNP-104", pin: "700039", zone: "NE • Topsia 2nd Ln", cat: "FOOTWEAR", program: "PNP-Drop", feeTag: "₹0 Pickup", title: "Export-Surplus Genuine Leather Men's Loafers", mrp: 1600, locked: 7, target: 10, deadstock: true, cutoff: "8:30 PM" },
-      { id: "PNP-105", pin: "700039", zone: "SW • Picnic Garden", cat: "HEALTH", program: "PNP-Visit", feeTag: "Instant Pass", title: "Full Body Preventive Blood Panel (62 Parameters + Home/Lab)", mrp: 1200, locked: 8, target: 10, deadstock: false, cutoff: "Tomorrow 11 AM" },
-      { id: "PNP-106", pin: "700039", zone: "NW • Topsia Rd", cat: "HOME", program: "PNP-Direct", feeTag: "Free Van Drop", title: "3-Seater Custom Teak & Velvet Sofa Re-Upholstery Package", mrp: 8500, locked: 4, target: 10, deadstock: false, cutoff: "Sunday 6 PM" },
-      { id: "PNP-107", pin: "700039", zone: "SW • Tiljala Bazar", cat: "BEAUTY", program: "PNP-Visit", feeTag: "Slot Token", title: "Herbal Facial + Hair Spa Weekday Commuter Pass", mrp: 900, locked: 6, target: 10, deadstock: false, cutoff: "7:00 PM" },
-      { id: "PNP-108", pin: "700039", zone: "SE • VIP Bazar", cat: "AUTO", program: "PNP-Visit", feeTag: "Counter Pass", title: "2-Wheeler Full Servicing + Engine Oil Change", mrp: 650, locked: 5, target: 10, deadstock: false, cutoff: "6:30 PM" },
-      { id: "PNP-109", pin: "700039", zone: "SW • Bediadanga", cat: "EDUCATION", program: "PNP-Visit", feeTag: "Seat Lock", title: "Spoken English & Computer Basics (1-Month Batch Pool)", mrp: 1000, locked: 9, target: 10, deadstock: false, cutoff: "Monday 5 PM" },
-      { id: "PNP-110", pin: "700039", zone: "NE • Topsia Rd", cat: "SERVICES", program: "PNP-Drop", feeTag: "₹0 Pickup", title: "500 Visiting Cards + Shop QR Standee Print Bundle", mrp: 500, locked: 7, target: 10, deadstock: false, cutoff: "7:30 PM" }
-    ];
+    let activeCategory = "All";
+    let searchQuery = "";
 
-    let activeCat = "ALL";
-    let quickFilter = null;
-    let selectedDeal = null;
-
-    function getSlabInfo(locked, mrp) {
-      let pct = 0;
-      if (locked >= 10) pct = 16;
-      else if (locked >= 6) pct = 10;
-      else if (locked >= 3) pct = 5;
-      const livePrice = Math.round(mrp * (1 - pct / 100));
-      const maxPrice = Math.round(mrp * 0.84);
-      return { pct, livePrice, maxPrice };
+    function getCategories() {
+      const cats = new Set(DEALS.map(d => d.category || "General"));
+      return ["All", ...Array.from(cats)];
     }
 
     function renderTabs() {
-      const container = document.getElementById("categoryTabs");
-      container.innerHTML = CATEGORIES.map(c => {
-        const active = activeCat === c.id;
-        return `<button onclick="setCat('${c.id}')"
-          class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
-          ${c.label}
-        </button>`;
-      }).join("");
+      const container = document.getElementById("tabsContainer");
+      const categories = getCategories();
+      container.innerHTML = categories.map(cat => `
+        <button
+          class="tab-btn ${cat === activeCategory ? "active" : ""}"
+          onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+        >${cat}</button>
+      `).join("");
     }
 
-    function setCat(catId) {
-      activeCat = catId;
+    function selectCategory(cat) {
+      activeCategory = cat;
       renderTabs();
       renderDeals();
-    }
-
-    function toggleQuickFilter(type) {
-      quickFilter = quickFilter === type ? null : type;
-      document.getElementById("btnNearUnlock").className = quickFilter === "NEAR"
-        ? "text-xs font-bold px-2.5 py-2 rounded-xl border border-emerald-600 bg-emerald-50 text-emerald-800 transition"
-        : "text-xs font-semibold px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-emerald-500 transition";
-      document.getElementById("btnDeadStock").className = quickFilter === "DEADSTOCK"
-        ? "text-xs font-bold px-2.5 py-2 rounded-xl border border-amber-600 bg-amber-50 text-amber-800 transition"
-        : "text-xs font-semibold px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-amber-500 transition";
-      renderDeals();
-    }
-
-    function resetFilters() {
-      activeCat = "ALL";
-      quickFilter = null;
-      document.getElementById("pinFilter").value = "ALL";
-      document.getElementById("searchInput").value = "";
-      renderTabs();
-      renderDeals();
-    }
-
-    function programBadgeStyle(prog) {
-      if (prog === "PNP-Drop") return "bg-emerald-50 text-emerald-700 border-emerald-200";
-      if (prog === "PNP-Relay") return "bg-sky-50 text-sky-700 border-sky-200";
-      if (prog === "PNP-Visit") return "bg-purple-50 text-purple-700 border-purple-200";
-      return "bg-amber-50 text-amber-800 border-amber-200";
     }
 
     function renderDeals() {
-      const pinVal = document.getElementById("pinFilter").value;
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-
-      const filtered = DEALS.filter(d => {
-        if (pinVal !== "ALL" && d.pin !== pinVal) return false;
-        if (activeCat !== "ALL" && d.cat !== activeCat) return false;
-        if (quickFilter === "NEAR" && (d.target - d.locked) > 3) return false;
-        if (quickFilter === "DEADSTOCK" && !d.deadstock) return false;
-        if (q && !d.title.toLowerCase().includes(q) && !d.zone.toLowerCase().includes(q)) return false;
-        return true;
+      const grid = document.getElementById("dealsGrid");
+      const filtered = DEALS.filter(item => {
+        const matchesCat = activeCategory === "All" || (item.category || "General") === activeCategory;
+        const q = searchQuery.toLowerCase();
+        const matchesSearch = !q ||
+          (item.title && item.title.toLowerCase().includes(q)) ||
+          (item.description && item.description.toLowerCase().includes(q)) ||
+          (item.category && item.category.toLowerCase().includes(q));
+        return matchesCat && matchesSearch;
       });
 
-      const grid = document.getElementById("dealsGrid");
-      const empty = document.getElementById("emptyState");
-
-      if (!filtered.length) {
-        grid.innerHTML = "";
-        empty.classList.remove("hidden");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">No matching deals found.</div>`;
         return;
       }
 
-      empty.classList.add("hidden");
-
-      grid.innerHTML = filtered.map(d => {
-        const { pct, livePrice, maxPrice } = getSlabInfo(d.locked, d.mrp);
-        const progressPct = Math.min(100, Math.round((d.locked / d.target) * 100));
-        const leftForMax = Math.max(0, d.target - d.locked);
-
-        return `
-          <article class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs flex flex-col justify-between hover:border-emerald-300 transition">
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold text-slate-500">${d.pin} • ${d.zone}</span>
-                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${programBadgeStyle(d.program)}">
-                  ${d.program} • ${d.feeTag}
-                </span>
-              </div>
-
-              <div class="mt-2 flex items-start justify-between gap-2">
-                <h2 class="font-extrabold text-sm text-slate-900 leading-snug">${d.title}</h2>
-                ${d.deadstock ? `<span class="shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">DEADSTOCK</span>` : ""}
-              </div>
-
-              <div class="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <div class="flex items-center justify-between text-[11px] font-bold tabular">
-                  <span class="text-slate-700">${d.locked}/${d.target} Locked (${pct}% Off Active)</span>
-                  <span class="text-emerald-700">${leftForMax > 0 ? `${leftForMax} left for 16%` : "16% MAX UNLOCKED!"}</span>
-                </div>
-                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-1.5">
-                  <div class="h-full bg-emerald-500 rounded-full transition-all" style="width:${progressPct}%"></div>
-                </div>
-              </div>
-
-              <div class="mt-3 flex items-end justify-between tabular">
-                <div>
-                  <p class="text-[10px] text-slate-400 line-through">MRP ₹${d.mrp}</p>
-                  <p class="text-lg font-extrabold text-slate-900">₹${livePrice}</p>
-                </div>
-                <div class="text-right">
-                  <p class="text-[10px] text-slate-500">16% Slab Target</p>
-                  <p class="text-xs font-bold text-emerald-700">₹${maxPrice}</p>
-                </div>
-              </div>
+      grid.innerHTML = filtered.map(item => `
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="cat-tag">${item.category || "General"}</span>
+              ${item.isLive ? `<span class="live-tag">LIVE</span>` : ""}
             </div>
-
-            <button onclick="openLockModal('${d.id}')"
-              class="mt-3.5 w-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-xs transition">
-              Lock Deal on WhatsApp
+            <h3>${item.title}</h3>
+            <p class="desc">${item.description || "Available for immediate pick-up or dispatch."}</p>
+          </div>
+          <div>
+            <div class="meta">
+              <span class="price">₹${Number(item.price || 0).toLocaleString("en-IN")}</span>
+              <span class="qty">Qty: ${item.quantity ?? 1}</span>
+            </div>
+            <button class="claim-btn" style="margin-top: 10px;" onclick="openClaimModal('${item.id}')">
+              Pick &amp; Claim
             </button>
-          </article>
-        `;
-      }).join("");
+          </div>
+        </article>
+      `).join("");
     }
 
-    function openLockModal(dealId) {
-      const deal = DEALS.find(x => x.id === dealId);
-      if (!deal) return;
-      selectedDeal = deal;
-      const { pct, livePrice, maxPrice } = getSlabInfo(deal.locked, deal.mrp);
-      document.getElementById("modalProgramBadge").textContent = `${deal.program} • ${deal.feeTag}`;
-      document.getElementById("modalTitle").textContent = deal.title;
-      document.getElementById("modalZone").textContent = `${deal.pin} • ${deal.zone}`;
-      document.getElementById("modalLivePrice").textContent = `₹${livePrice}`;
-      document.getElementById("modalMrp").textContent = `MRP ₹${deal.mrp} (${pct}% Off)`;
-      document.getElementById("modalTargetPrice").textContent = `₹${maxPrice}`;
-      document.getElementById("lockModal").classList.remove("hidden");
+    function openClaimModal(id) {
+      const item = DEALS.find(d => String(d.id) === String(id));
+      if (!item) return;
+      document.getElementById("modalTitle").textContent = item.title;
+      document.getElementById("modalBody").textContent =
+        `Price: ₹${Number(item.price || 0).toLocaleString("en-IN")} | Available Qty: ${item.quantity ?? 1}. Click below to lock this item on WhatsApp.`;
+      const msg = encodeURIComponent(`Hi, I want to claim "${item.title}" (₹${item.price}) from Pick n Pass.`);
+      document.getElementById("whatsappLink").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+      document.getElementById("claimModal").classList.add("open");
     }
 
-    function closeLockModal() {
-      document.getElementById("lockModal").classList.add("hidden");
-      selectedDeal = null;
+    function closeModal() {
+      document.getElementById("claimModal").classList.remove("open");
     }
 
-    function confirmWhatsAppLock() {
-      if (!selectedDeal) return;
-      const qty = document.getElementById("modalQty").value;
-      const booth = document.getElementById("modalBooth").value;
-      const { livePrice, pct } = getSlabInfo(selectedDeal.locked, selectedDeal.mrp);
-      const text = encodeURIComponent(
-        `Hi Pick n Pass, I want to LOCK deal ${selectedDeal.id}: "${selectedDeal.title}" | Qty: ${qty} | Est. ₹${livePrice} (${pct}% off) | Booth/Zone: ${booth}`
-      );
-      window.open(`https://wa.me/${WA_BOT_NUMBER}?text=${text}`, "_blank");
-      closeLockModal();
-    }
-
-    function openHowModal() {
-      document.getElementById("howModal").classList.remove("hidden");
-    }
-
-    function closeHowModal() {
-      document.getElementById("howModal").classList.add("hidden");
-    }
-
-    function listDealOnWhatsApp() {
-      const text = encodeURIComponent("Hi Pick n Pass, I am a seller and want to list stock / dead-stock on the board.");
-      window.open(`https://wa.me/${WA_BOT_NUMBER}?text=${text}`, "_blank");
-    }
-
-    function shareBoard() {
-      const url = window.location.href;
-      const msg = encodeURIComponent(`Check live neighborhood slab deals & dead-stock exchange on Pick n Pass: ${url}`);
-      if (navigator.share) {
-        navigator.share({ title: "Pick n Pass", url }).catch(() => {
-          window.open(`https://wa.me/?text=${msg}`, "_blank");
-        });
-      } else {
-        window.open(`https://wa.me/?text=${msg}`, "_blank");
-      }
-    }
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderDeals();
+    });
 
     async function loadLiveProducts() {
-      if (!SUPABASE_KEY || SUPABASE_KEY === "NEXT_PUBLIC_SUPABASE_URL=https://lvdhdwylmygbbprkgypr.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_Z3brMe6kSb6AyL55Y4tn_Q_GwnqlIx2") return;
+      const statusEl = document.getElementById("syncStatus");
+      if (!SUPABASE_KEY || SUPABASE_KEY.includes("PASTE_YOUR")) {
+        statusEl.textContent = "Preview Mode (Add Supabase Key)";
+        return;
+      }
+
       try {
         const res = await fetch(
           `${SUPABASE_URL}/rest/v1/products?is_available=eq.true&select=*`,
@@ -232,8 +212,23 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_Z3brMe6kSb6AyL55Y4tn_Q_Gwnql
             }
           }
         );
-        if (!res.ok) return;
+
+        if (!res.ok) {
+          statusEl.textContent = `Offline (${res.status})`;
+          return;
+        }
+
         const rows = await res.json();
         if (Array.isArray(rows) && rows.length > 0) {
           const liveDeals = rows.map((r, idx) => ({
-            id: `LIVE-${idx + 1}`,
+            id: `LIVE-${r.id || idx + 1}`,
+            title: r.name || r.title || "Untitled Product",
+            category: r.category || "Live Stock",
+            price: r.price ?? 0,
+            quantity: r.quantity ?? 1,
+            description: r.description || "Verified live inventory item.",
+            isLive: true
+          }));
+
+          DEALS = [...liveDeals
+    
